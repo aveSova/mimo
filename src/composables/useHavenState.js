@@ -32,6 +32,10 @@ export const activeScenario = ref('At home')
 /** Активная комната (ТЗ 2.2: по умолчанию Living room). */
 export const activeRoom = ref('Living room')
 
+/** Состояние устройств (ТЗ 3.7/3.8) — общий стейт для карточек и «All off» (ТЗ 4.8). */
+export const floorLampOn = ref(true)
+export const ambientLightOn = ref(false)
+
 /**
  * Композабль каркаса: чтение и изменение активных состояний.
  * @returns {{
@@ -41,9 +45,12 @@ export const activeRoom = ref('Living room')
  *   activeNavId: import('vue').Ref<string>,
  *   activeScenario: import('vue').Ref<string>,
  *   activeRoom: import('vue').Ref<string>,
+ *   floorLampOn: import('vue').Ref<boolean>,
+ *   ambientLightOn: import('vue').Ref<boolean>,
  *   selectNav: (id: string) => void,
  *   selectScenario: (name: string) => void,
  *   selectRoom: (name: string) => void,
+ *   allDevicesOff: () => void,
  * }}
  */
 export function useHavenState() {
@@ -59,6 +66,12 @@ export function useHavenState() {
     activeRoom.value = name
   }
 
+  /** ТЗ 4.8: «All off» — выключает устройства комнаты */
+  function allDevicesOff() {
+    floorLampOn.value = false
+    ambientLightOn.value = false
+  }
+
   return {
     NAV_ITEMS,
     SCENARIOS,
@@ -66,8 +79,11 @@ export function useHavenState() {
     activeNavId,
     activeScenario,
     activeRoom,
+    floorLampOn,
+    ambientLightOn,
     selectNav,
     selectScenario,
     selectRoom,
+    allDevicesOff,
   }
 }

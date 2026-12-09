@@ -126,7 +126,10 @@ function onKeydown(event) {
     @keydown="onKeydown"
   >
     <svg class="thermostat__svg" viewBox="0 0 140 140" aria-hidden="true">
-      <!-- Тики 3×6px; пройденная часть — синяя (ТЗ 4.1) -->
+      <!-- Тики 3×6px; пройденная часть — синяя (ТЗ 4.1).
+           rotate() отсчитывает угол по часовой от 12:00, а угол маркера —
+           экранный (0° = 3:00), поэтому к углу тика прибавляется 90°:
+           тики встают ровно на позиции маркера, разрыв — снизу (ТЗ 4.1) -->
       <rect
         v-for="(tick, index) in ticks"
         :key="index"
@@ -137,7 +140,7 @@ function onKeydown(event) {
         width="3"
         height="6"
         rx="1.5"
-        :transform="`rotate(${tick.angle} ${SVG_CENTER} ${SVG_CENTER})`"
+        :transform="`rotate(${tick.angle + 90} ${SVG_CENTER} ${SVG_CENTER})`"
       />
       <!-- Синяя точка-маркер 6px на активной позиции (ТЗ 4.1) -->
       <circle class="thermostat__marker" :cx="marker.cx" :cy="marker.cy" r="3" />

@@ -8,7 +8,6 @@
  * - сетка карточек: 4 колонки Desktop / 2 Tablet / 1 Mobile (ТЗ 2.1–2.3).
  * Следующие этапы добавят сюда карточки Climate/Lighting/Airflow/Security (ТЗ 3.1–3.4).
  */
-import { ref } from 'vue'
 import GreetingBlock from '@/components/GreetingBlock.vue'
 import RoomPucks from '@/components/RoomPucks.vue'
 import ClimateCard from '@/components/ClimateCard.vue'
@@ -20,11 +19,9 @@ import EnergyCard from '@/components/EnergyCard.vue'
 import DeviceCard from '@/components/DeviceCard.vue'
 import { useHavenState } from '@/composables/useHavenState.js'
 
-const { activeRoom } = useHavenState()
-
-/** Состояние тумблеров устройств (ТЗ 3.7/3.8) */
-const floorLampOn = ref(true)
-const ambientLightOn = ref(false)
+/** Комната и устройства — общий реактивный стейт (ТЗ 9),
+ *  устройства также выключаются кнопкой «All off» в сайдбаре (ТЗ 4.8) */
+const { activeRoom, floorLampOn, ambientLightOn } = useHavenState()
 </script>
 
 <template>

@@ -5,13 +5,18 @@
  * - сверху логотип «Haven» (24px/700) + «Maple House» (12px/#9CA3AF);
  * - навигация 44px высотой, иконка 20px + текст 14px;
  * - активный пункт — белая пилюля с неоморфной тенью, иконка синяя (ТЗ 2.1);
- * - внизу блок статуса синхронизации (ТЗ 2.1).
+ * - внизу блок статуса синхронизации (ТЗ 2.1);
+ * - ряд «All off» + «+» и StatusPill из ТЗ 4.8 (размещение — по решению
+ *   заказчика, в сайдбаре).
  * Сайдбар скрыт на Tablet/Mobile (ТЗ п. 2.2, 2.3) — там навигация в таб-баре.
  */
 import { NAV_ITEMS, useHavenState } from '@/composables/useHavenState.js'
 import AppIcon from './AppIcon.vue'
+import PillButton from './PillButton.vue'
+import RoundIconButton from './RoundIconButton.vue'
+import StatusPill from './StatusPill.vue'
 
-const { activeNavId, selectNav } = useHavenState()
+const { activeNavId, selectNav, allDevicesOff } = useHavenState()
 </script>
 
 <template>
@@ -41,8 +46,15 @@ const { activeNavId, selectNav } = useHavenState()
       </button>
     </nav>
 
-    <!-- Нижний статус: ТЗ 2.1 -->
+    <!-- ТЗ 4.8: «All off» (пилюля 96×40) + круглая кнопка «+» (40px) -->
+    <div class="sidebar__actions">
+      <PillButton size="sm" label="All off" @click="allDevicesOff" />
+      <RoundIconButton label="Add device" />
+    </div>
+
+    <!-- Нижний статус: ТЗ 2.1 + StatusPill (ТЗ 4.8) -->
     <div class="sidebar__status">
+      <StatusPill class="sidebar__status-pill" text="Working" status="working" />
       <span class="sidebar__status-title">EVERYTHING IN SYNC</span>
       <span class="sidebar__status-devices">12 devices online</span>
       <span class="sidebar__status-time">Last synced just now</span>
@@ -139,11 +151,25 @@ const { activeNavId, selectNav } = useHavenState()
   color: var(--haven-blue); /* ТЗ 2.1: иконка активного пункта синяя */
 }
 
+/* ТЗ 4.8: ряд «All off» + «+» над статус-блоком */
+.sidebar__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  margin-bottom: 24px;
+}
+
 /* Нижний статус: ТЗ 2.1 */
 .sidebar__status {
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+
+.sidebar__status-pill {
+  align-self: flex-start;
+  margin-bottom: 8px;
 }
 
 .sidebar__status-title {

@@ -46,9 +46,15 @@ const activeIndex = computed(() => {
 })
 
 const ticks = computed(() =>
-  Array.from({ length: TICK_COUNT }, (_, index) => ({
-    angle: 135 + (index / (TICK_COUNT - 1)) * 270,
-  })),
+  Array.from({ length: TICK_COUNT }, (_, index) => {
+    const progress = index / (TICK_COUNT - 1)
+    return {
+      // экранный угол (0° = 3:00); rotate() в шаблоне компенсируется +90°
+      angle: 135 + progress * 270,
+      // синхронизация с ползунком: тики до активной позиции — синие (ТЗ 4.1)
+      passed: progress <= activeIndex.value / (POSITIONS.length - 1) + Number.EPSILON,
+    }
+  }),
 )
 
 const marker = computed(() => {
@@ -140,17 +146,19 @@ function onKeydown(event) {
       @keydown="onKeydown"
     >
       <svg class="dial__svg" viewBox="0 0 140 140" aria-hidden="true">
-        <!-- Тики как у 4.1 (ТЗ 4.3) -->
+        <!-- Тики как у 4.1 (ТЗ 4.3): +90° к экранным углам — разрыв снизу,
+             пройденная часть до активной позиции — синяя -->
         <rect
           v-for="(tick, index) in ticks"
           :key="index"
           class="dial__tick"
+          :class="{ 'dial__tick--passed': tick.passed }"
           x="68.5"
           y="6"
           width="3"
           height="6"
           rx="1.5"
-          :transform="`rotate(${tick.angle} ${SVG_CENTER} ${SVG_CENTER})`"
+          :transform="`rotate(${tick.angle + 90} ${SVG_CENTER} ${SVG_CENTER})`"
         />
         <!-- Маркер активной позиции -->
         <circle class="dial__marker" :cx="marker.cx" :cy="marker.cy" r="3" />
@@ -220,6 +228,10 @@ function onKeydown(event) {
 
 .dial__tick {
   fill: var(--haven-gray);
+}
+
+.dial__tick--passed {
+  fill: var(--haven-blue); /* синхронизация с активной позицией (ТЗ 4.1) */
 }
 
 .dial__marker {

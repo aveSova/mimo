@@ -6,6 +6,8 @@
  * ←/→ — изменение значения. Шаг 1 (значение «42» — произвольное, ТЗ п. 6).
  * Визуально: белый круг с неоморфной тенью, «42» (28px/500) + «VOLUME»
  * (10px uppercase, letter-spacing 0.08em) — ТЗ 1, 3.5.
+ * Насечки — как у термостата (ТЗ 4.1): 28 тиков 3×6px, разрыв снизу,
+ * пройденная часть синяя и синхронизирована со значением, синяя точка-маркер.
  * 4 состояния (ТЗ 4): idle выпуклый, pressed вдавлен, disabled opacity 0.4.
  */
 import { computed, ref } from 'vue'
@@ -22,12 +24,24 @@ const emit = defineEmits(['update:modelValue'])
 const START_ANGLE = 135 // начало дуги — низ слева (как у термостата, ТЗ 4.1)
 const SWEEP = 270 // разворот дуги
 const CENTER = 56 // центр viewBox 112×112
-const MARKER_RADIUS = 51
+const MARKER_RADIUS = 49 // центр насечек: y=4..10 → радиус 52..46
+const TICK_COUNT = 28 // ТЗ 4.1: 24–28 тиков
 
 const rootRef = ref(null)
 const dragging = ref(false)
 
 const ratio = computed(() => props.modelValue / 100)
+
+/** Тики как у термостата (ТЗ 4.1): синие — до текущего значения */
+const ticks = computed(() =>
+  Array.from({ length: TICK_COUNT }, (_, index) => {
+    const progress = index / (TICK_COUNT - 1)
+    return {
+      angle: START_ANGLE + progress * SWEEP,
+      passed: progress <= ratio.value + Number.EPSILON,
+    }
+  }),
+)
 
 const markerAngle = computed(() => START_ANGLE + ratio.value * SWEEP)
 
@@ -106,6 +120,20 @@ function onKeydown(event) {
     @keydown="onKeydown"
   >
     <svg class="volume-knob__svg" viewBox="0 0 112 112" aria-hidden="true">
+      <!-- Насечки 3×6px: разрыв снизу, пройденная часть синяя (ТЗ 4.1).
+           rotate() отсчитывает от 12:00 → +90° к экранным углам -->
+      <rect
+        v-for="(tick, index) in ticks"
+        :key="index"
+        class="volume-knob__tick"
+        :class="{ 'volume-knob__tick--passed': tick.passed }"
+        x="54.5"
+        y="4"
+        width="3"
+        height="6"
+        rx="1.5"
+        :transform="`rotate(${tick.angle + 90} ${CENTER} ${CENTER})`"
+      />
       <circle class="volume-knob__marker" :cx="marker.cx" :cy="marker.cy" r="3" />
     </svg>
 
@@ -157,6 +185,14 @@ function onKeydown(event) {
   width: 100%;
   height: 100%;
   pointer-events: none;
+}
+
+.volume-knob__tick {
+  fill: var(--haven-gray); /* насечки как у термостата (ТЗ 4.1) */
+}
+
+.volume-knob__tick--passed {
+  fill: var(--haven-blue); /* синхронизация со значением (ТЗ 4.1) */
 }
 
 .volume-knob__marker {

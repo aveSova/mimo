@@ -26,8 +26,13 @@ function armHome() {
 <template>
   <BaseCard title="Security" hint="Front door · Home mode" class="security-card">
     <template #aside>
-      <!-- ТЗ 3.4: точка жёлтая (standby, ТЗ 1) -->
-      <span class="security-card__dot" aria-hidden="true"></span>
+      <!-- Индикация состояния в правом верхнем углу (ТЗ п. 3):
+           standby/unlocked — жёлтая, locked — красная (цвет состояния) -->
+      <span
+        class="security-card__dot"
+        :class="{ 'security-card__dot--locked': lockState === 'locked' }"
+        aria-hidden="true"
+      ></span>
     </template>
 
     <!-- ТЗ 3.4: lock widget -->
@@ -61,7 +66,12 @@ function armHome() {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--haven-yellow); /* ТЗ 3.4: жёлтая точка (standby) */
+  background: var(--haven-yellow); /* standby/unlocked — жёлтая (ТЗ 1) */
+  transition: background-color var(--duration) var(--ease);
+}
+
+.security-card__dot--locked {
+  background: var(--haven-red); /* locked — красная (ТЗ 1: red = locked) */
 }
 
 .security-card__lock {

@@ -27,12 +27,16 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue'])
 
-/** Метаданные состояний (ТЗ 4.6) */
+/** Метаданные состояний (ТЗ 4.6 + уточнение заказчика):
+ *  Unlocked — жёлтое кольцо и жёлтая иконка открытого замка */
 const STATE_META = {
   locked: { label: 'Locked', hint: 'Drag 90° to unlock', color: 'var(--haven-red)', icon: 'lock' },
   standby: { label: 'Standby', hint: 'Drag 90° to unlock', color: 'var(--haven-yellow)', icon: 'lock' },
-  unlocked: { label: 'Unlocked', hint: 'Drag 90° to lock', color: 'var(--haven-red)', icon: 'unlock' },
+  unlocked: { label: 'Unlocked', hint: 'Drag 90° to lock', color: 'var(--haven-yellow)', icon: 'unlock' },
 }
+
+/** Наклон насечки по состоянию, градусы: открыто — повёрнуто на 90° (ТЗ 4.6) */
+const STATE_ROTATION = { locked: 0, standby: 0, unlocked: 90 }
 
 const CENTER = 75 // viewBox 150×150
 const RING_RADIUS = 73.5 // толщина кольца 3px по краю
@@ -42,11 +46,19 @@ const dialRef = ref(null)
 const dragging = ref(false)
 const startAngle = ref(0)
 const delta = ref(0)
+/** Базовый наклон на момент pointerdown — от него откладывается drag */
+const baseRotation = ref(0)
 
 const meta = computed(() => STATE_META[props.modelValue])
 
-/** Кольцо: у Unlocked — без заливки (ТЗ 4.6) */
-const ringColor = computed(() => (props.modelValue === 'unlocked' ? 'transparent' : meta.value.color))
+/** Кольцо: цвет по состоянию — Locked красный, Standby/Unlocked жёлтые */
+const ringColor = computed(() => meta.value.color)
+
+/** Насечка наклона: во время drag — база + дельта, иначе — по состоянию */
+const rotation = computed(() => {
+  if (!dragging.value) return STATE_ROTATION[props.modelValue]
+  return Math.max(-90, Math.min(90, baseRotation.value + delta.value))
+})
 
 function polar(degrees) {
   const rad = (degrees * Math.PI) / 180
@@ -71,6 +83,8 @@ const previewPath = computed(() => {
 
 function commit(nextState, event) {
   if (nextState !== props.modelValue) emit('update:modelValue', nextState)
+  // насечка продолжает путь с нового состояния без скачка
+  baseRotation.value = STATE_ROTATION[nextState]
   // продолжаем drag с новой стартовой точкой
   startAngle.value = angleFromPointer(event)
   delta.value = 0
@@ -79,6 +93,7 @@ function commit(nextState, event) {
 function onPointerDown(event) {
   if (props.disabled) return
   dragging.value = true
+  baseRotation.value = STATE_ROTATION[props.modelValue]
   startAngle.value = angleFromPointer(event)
   delta.value = 0
   event.currentTarget.setPointerCapture(event.pointerId)
@@ -140,6 +155,14 @@ function onKeydown(event) {
         />
         <!-- Превью-дуга при повороте (ТЗ 5) -->
         <path v-if="previewPath" class="lock__preview" :d="previewPath" fill="none" stroke-width="3" />
+        <!-- Насечка наклона: показывает поворот кольца (по состоянию и при drag) -->
+        <g
+          class="lock__notch"
+          :class="{ 'lock__notch--dragging': dragging }"
+          :transform="`rotate(${rotation} ${CENTER} ${CENTER})`"
+        >
+          <rect x="73.5" y="0" width="3" height="6" rx="1.5" :fill="meta.color" />
+        </g>
       </svg>
 
       <!-- Иконка замка 28px в центре (ТЗ 4.6) -->
@@ -200,6 +223,15 @@ function onKeydown(event) {
   stroke: var(--haven-blue);
 }
 
+/* Насечка наклона: spring 300ms (ТЗ 5), при drag — без задержки */
+.lock__notch {
+  transition: transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.lock__notch--dragging {
+  transition: none;
+}
+
 .lock__icon {
   position: absolute;
   top: 50%;
@@ -213,7 +245,8 @@ function onKeydown(event) {
 .lock__state {
   font-size: 16px; /* ТЗ 4.6: состояние 16px/600 */
   font-weight: 600;
-  color: var(--haven-text);
+  color: v-bind('meta.color'); /* цвет состояния: меняется вместе с кольцом */
+  transition: color 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .lock__hint {
