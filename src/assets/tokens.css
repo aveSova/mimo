@@ -1,0 +1,104 @@
+/**
+ * Дизайн-токены панели «Haven».
+ * Источник истины: AGENTS.md, раздел 1 «Дизайн-токены».
+ * Правила ТЗ, применённые здесь:
+ *  - ТЗ 1: градиенты запрещены, кроме неоморфных теней;
+ *  - ТЗ 1: цвета состояний — синий=working, жёлтый=standby,
+ *    красный=heating/error, серый=off;
+ *  - ТЗ 1: радиусы — контролы 16px, карточки 24px, крупные 32px;
+ *  - ТЗ 1: отступы кратны 4px (между карточками 24px, между секциями 32px);
+ *  - ТЗ 1: одна sans-serif гарнитура (системный Inter-подобный);
+ *  - ТЗ 5: переходы 150–200ms ease-out.
+ * ТЗ описывает только светлую тему, поэтому токены скаффолда
+ * переопределяются на светлые значения (см. конец файла).
+ */
+
+:root {
+  /* --- ТЗ 1: цвета --- */
+  --haven-bg: #f4f4f6; /* фон страницы */
+  --haven-surface: #ffffff; /* поверхность карточек и контролов */
+  --haven-text: #1f2937; /* основной текст */
+  --haven-text-muted: #9ca3af; /* вторичный текст и подписи */
+  --haven-blue: #3b82f6; /* working / active / cooling */
+  --haven-yellow: #f5a623; /* standby / warning */
+  --haven-red: #e5484d; /* heating / error / locked */
+  --haven-gray: #d1d5db; /* off / disabled */
+  --haven-track: #e5e7eb; /* вдавленный трек тумблера (ТЗ 4.5) */
+
+  /* --- ТЗ 1: неоморфные тени ---
+   * Объём снаружи задаётся игрой светлой и тёмной теней:
+   * светлая — сверху-слева, тёмная — снизу-справа (уточнение по задаче,
+   * базовые значения ТЗ 1 сохранены). */
+  --shadow-raised:
+    -4px -4px 10px rgba(255, 255, 255, 0.9),
+    0 4px 12px rgba(0, 0, 0, 0.06),
+    0 1px 3px rgba(0, 0, 0, 0.04);
+  --shadow-pressed: inset 0 4px 8px rgba(0, 0, 0, 0.1), inset 0 -2px 4px rgba(255, 255, 255, 0.7);
+  --shadow-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9); /* верхняя светлая кромка */
+
+  /* --- ТЗ 1: радиусы --- */
+  --radius-control: 16px; /* мелкие контролы */
+  --radius-card: 24px; /* карточки */
+  --radius-large: 32px; /* крупные дайлы / карточки */
+  --radius-pill: 999px; /* пилюли: чипы и пункт навигации (ТЗ 2.1: 44px высота, радиус 22px) */
+
+  /* --- ТЗ 1: отступы (шаг 4px) --- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --gap-cards: 24px; /* между карточками (ТЗ 1) */
+  --gap-sections: 32px; /* между секциями (ТЗ 1) */
+  --pad-card: 20px; /* внутренний отступ карточек (ТЗ 1: 20–24px) */
+
+  /* --- ТЗ 1: типографика --- */
+  --font-sans:
+    Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu,
+    Cantarell, 'Helvetica Neue', sans-serif;
+
+  /* --- ТЗ 5: анимации --- */
+  --duration: 160ms; /* в диапазоне 150–200ms (ТЗ 5) */
+  --ease: ease-out;
+
+  /* --- Переопределение токенов скаффолда (тема остаётся светлой, ТЗ 1) --- */
+  --color-background: var(--haven-bg);
+  --color-background-soft: var(--haven-surface);
+  --color-background-mute: var(--haven-surface);
+  --color-text: var(--haven-text);
+  --color-heading: var(--haven-text);
+  --color-border: #e5e7eb;
+}
+
+/* Сброс ограничений скаффолда: каркас Haven занимает всю ширину */
+html,
+body,
+#app {
+  width: 100%;
+  max-width: none;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--haven-bg);
+  color: var(--haven-text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ТЗ описывает только светлую тему — гасим тёмную тему скаффолда */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-background: var(--haven-bg);
+    --color-background-soft: var(--haven-surface);
+    --color-background-mute: var(--haven-surface);
+    --color-text: var(--haven-text);
+    --color-heading: var(--haven-text);
+    --color-border: #e5e7eb;
+  }
+}
