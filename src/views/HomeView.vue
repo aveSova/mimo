@@ -1,17 +1,30 @@
 <script setup>
 /**
  * Главный экран (view-компонент, ТЗ 9: view отдельно от компонентов).
- * Содержимое этапа (ТЗ п. 2.2):
+ * Содержимое (ТЗ п. 2.2 + п. 3 батча B):
  * - greeting «Good evening, Alex.»;
  * - ряд puck-кнопок комнат;
- * - заголовок секции «Living room» (24px/700) + «6 devices» (13px/#9CA3AF).
- * Карточки устройств добавляются на следующем этапе (ТЗ п. 3).
+ * - заголовок секции «Living room» (24px/700) + «6 devices» (13px/#9CA3AF);
+ * - сетка карточек: 4 колонки Desktop / 2 Tablet / 1 Mobile (ТЗ 2.1–2.3).
+ * Следующие этапы добавят сюда карточки Climate/Lighting/Airflow/Security (ТЗ 3.1–3.4).
  */
+import { ref } from 'vue'
 import GreetingBlock from '@/components/GreetingBlock.vue'
 import RoomPucks from '@/components/RoomPucks.vue'
+import ClimateCard from '@/components/ClimateCard.vue'
+import LightingCard from '@/components/LightingCard.vue'
+import AirflowCard from '@/components/AirflowCard.vue'
+import SecurityCard from '@/components/SecurityCard.vue'
+import MediaCard from '@/components/MediaCard.vue'
+import EnergyCard from '@/components/EnergyCard.vue'
+import DeviceCard from '@/components/DeviceCard.vue'
 import { useHavenState } from '@/composables/useHavenState.js'
 
 const { activeRoom } = useHavenState()
+
+/** Состояние тумблеров устройств (ТЗ 3.7/3.8) */
+const floorLampOn = ref(true)
+const ambientLightOn = ref(false)
 </script>
 
 <template>
@@ -28,9 +41,27 @@ const { activeRoom } = useHavenState()
         <span class="room-section__meta">6 devices</span>
       </div>
 
-      <!-- Сетка карточек появится на следующем этапе:
-           Desktop 4 колонки / Tablet 2 / Mobile 1 (ТЗ п. 2.1–2.3, п. 7) -->
-      <div class="room-section__grid"></div>
+      <!-- Сетка карточек ТЗ 3.1–3.8: Desktop 4 / Tablet 2 / Mobile 1 (ТЗ 2, п. 7) -->
+      <div class="room-section__grid">
+        <ClimateCard />
+        <LightingCard />
+        <AirflowCard />
+        <SecurityCard />
+        <MediaCard />
+        <EnergyCard />
+        <DeviceCard
+          v-model="floorLampOn"
+          name="Floor lamp"
+          zone="Reading corner"
+          status-text="On · 65% brightness"
+        />
+        <DeviceCard
+          v-model="ambientLightOn"
+          name="Ambient light"
+          zone="Shelf lighting"
+          status-text="Off · Living room"
+        />
+      </div>
     </section>
   </div>
 </template>
@@ -58,7 +89,7 @@ const { activeRoom } = useHavenState()
   color: var(--haven-text-muted);
 }
 
-/* Будущая сетка карточек: 4 / 2 / 1 колонки, зазор 24px Desktop / 16px Tablet (ТЗ 2) */
+/* Сетка: 1 колонка (Mobile), 2 (Tablet), 4 (Desktop), зазор 16/16/24 (ТЗ 2) */
 .room-section__grid {
   display: grid;
   grid-template-columns: 1fr;

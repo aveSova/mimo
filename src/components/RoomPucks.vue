@@ -86,9 +86,13 @@ function onSelect(room) {
   color: var(--haven-text-muted); /* ТЗ 2.2: неактивная иконка #9CA3AF */
 }
 
-/* Активная комната: иконка дома синяя (ТЗ 2.2) */
+/* Активная комната: иконка дома синяя (ТЗ 2.2), круг вдавлен — как при нажатии */
 .puck--active .puck__icon {
   color: var(--haven-blue);
+}
+
+.puck--active .puck__circle {
+  box-shadow: var(--shadow-pressed);
 }
 
 /* ТЗ 4: hover — цветовой намёк на подписи */

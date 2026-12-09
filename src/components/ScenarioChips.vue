@@ -75,19 +75,20 @@ function onSelect(name) {
   box-shadow: var(--shadow-pressed);
 }
 
-/* Активный чип: белая пилюля + неоморфная тень (ТЗ 2.2) */
+/* Активный чип: белая пилюля, выглядит вдавленным — как при нажатии */
 .chip--active {
   background: var(--haven-surface);
   color: var(--haven-text);
   font-weight: 600;
-  box-shadow: var(--shadow-raised), var(--shadow-highlight);
+  box-shadow: var(--shadow-pressed);
 }
 
+/* Выбранный чип не «выпирает» при hover — только цветовой намёк текста */
 .chip--active:hover {
-  box-shadow: var(--shadow-raised), var(--shadow-highlight);
+  box-shadow: var(--shadow-pressed);
 }
 
-/* ТЗ 4: нажатие вдавливает активный чип, а не «приподнимает» его снова */
+/* Нажатие выбранного чипа остаётся вдавленным */
 .chip--active:active {
   box-shadow: var(--shadow-pressed);
 }

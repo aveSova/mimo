@@ -117,10 +117,9 @@ const { activeNavId, selectNav } = useHavenState()
   color: currentColor; /* неактивная иконка #9CA3AF (ТЗ 2.1) */
 }
 
-/* ТЗ 4: hover — слегка приподнят (объём снаружи) + цветовой намёк */
+/* ТЗ 4: hover — только цветовой намёк текста, без выпирания */
 .nav-item:hover {
   color: var(--haven-text);
-  box-shadow: var(--shadow-raised);
 }
 
 .nav-item:active {
@@ -128,20 +127,11 @@ const { activeNavId, selectNav } = useHavenState()
   box-shadow: var(--shadow-pressed);
 }
 
-/* Активный пункт: белая пилюля + неоморфная тень + синяя иконка (ТЗ 2.1) */
+/* Активный пункт: белая пилюля, выглядит вдавленным — как при нажатии */
 .nav-item--active {
   background: var(--haven-surface);
   color: var(--haven-text);
   font-weight: 600;
-  box-shadow: var(--shadow-raised), var(--shadow-highlight);
-}
-
-.nav-item--active:hover {
-  box-shadow: var(--shadow-raised), var(--shadow-highlight);
-}
-
-/* ТЗ 4: нажатие вдавливает активный пункт, а не «приподнимает» его снова */
-.nav-item--active:active {
   box-shadow: var(--shadow-pressed);
 }
 

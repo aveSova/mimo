@@ -92,9 +92,11 @@ const { activeNavId, selectNav } = useHavenState()
   font-size: 10px; /* ТЗ 2.3: подпись 10px */
 }
 
-/* Активный пункт: иконка и текст синие (ТЗ 2.3) */
+/* Активный пункт: иконка и текст синие (ТЗ 2.3);
+   выглядит вдавленным — как при нажатии */
 .tab-item--active {
   color: var(--haven-blue);
+  box-shadow: var(--shadow-pressed);
 }
 
 .tab-item--active .tab-item__label {
